@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from app.database.session import get_db
 from app.auth.routes import router as auth_router
 
 app = FastAPI(
@@ -15,5 +18,12 @@ def home():
         "message": "Welcome to LeaveFlow API",
         "status": "running"
     }
-    
+
+@app.get("/health/database")
+def database_health(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {
+        "database": "connected",
+        "status": "healthy"
+    }
     
