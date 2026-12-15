@@ -1,5 +1,35 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
 
-DATABASE_URL = "postgresql+psycopg://username:password@localhost:5432/leaveflow"
+BASE_DIR = Path(__file__).resolve().parents[3]
 
-engine = create_engine(DATABASE_URL)
+class Settings(BaseSettings):
+    DATABASE_URL: str
+    model_config = SettingsConfigDict(
+        env_file = BASE_DIR/".env",
+        env_file_encoding = "utf-8"
+    )
+
+settings = Settings()
+
+engine = create_engine(settings.DATABASE_URL)
+
+SessionLocal = sessionmaker(
+    bind = engine,
+    autoflush = False,
+    autocommit = False
+)
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+def test_db_connection():
+    with engine.connect() as connection:
+        result = connection.execute(text("SELECT 1"))
+        print(result.scalar())
