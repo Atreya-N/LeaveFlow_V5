@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 
-function InputField({ label, type = "text", placeholder }) {
+function InputField({ label, type = "text", placeholder, name, value, onChange }) {
     const [showPassword, setShowPassword] = useState(false)
     return (
         <div className = "w-full">
@@ -13,6 +13,9 @@ function InputField({ label, type = "text", placeholder }) {
                 <input
                     type={type === "password" && showPassword ? "text" : type}
                     placeholder={placeholder}
+                    name = {name}
+                    value = {value}
+                    onChange = {onChange}
                     className="w-full rounded-lg border border-slate-300 px-4 py-3 pr-12 outline-none transition focus:border-[#4776C5] focus:ring-2 focus:ring-blue-100"
                 />
 
