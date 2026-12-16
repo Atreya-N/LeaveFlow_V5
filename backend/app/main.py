@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database.session import get_db
-from app.auth.routes import router as auth_router
+from app.auth.router import router as auth_router
 
 app = FastAPI(
     title = "LeaveFlow API",
