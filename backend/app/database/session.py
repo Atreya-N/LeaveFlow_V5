@@ -2,6 +2,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
+import app.models
 
 BASE_DIR = Path(__file__).resolve().parents[3]
 
