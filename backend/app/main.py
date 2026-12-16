@@ -26,4 +26,3 @@ def database_health(db: Session = Depends(get_db)):
         "database": "connected",
         "status": "healthy"
     }
-    
