@@ -4,12 +4,12 @@ from app.database.session import get_db
 from app.models.employee import Employee
 from sqlalchemy import select
 from app.security.password import verify_password
+from app.security.token import create_access_token
 
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
 )
-
 
 @router.post("/login", response_model = LoginResponse)
 def login(credentials: LoginRequest, db = Depends(get_db)):
@@ -30,9 +30,14 @@ def login(credentials: LoginRequest, db = Depends(get_db)):
             status_code=401,
             detail="Invalid employee ID or password"
         )
+    
+    access_token = create_access_token(
+        employee.employee_id,
+        employee.role
+    )
         
     return {
-        "access_token": "test-token",
+        "access_token": access_token,
         "token_type": "bearer",
         "employee_id": employee.employee_id,
         "role": employee.role
