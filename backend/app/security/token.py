@@ -1,6 +1,7 @@
 import jwt 
 from app.database.session import settings
 from datetime import timedelta, datetime, timezone
+from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
 ALGORITHM = "HS256"
 SECRET_KEY = settings.JWT_SECRET_KEY
@@ -25,3 +26,19 @@ def create_access_token(employee_id: str, role:str) -> str:
     )
     
     return encode_jwt
+
+def verify_access_token(token: str) -> dict:
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms = [ALGORITHM]
+        )
+        
+        return payload
+    
+    except ExpiredSignatureError:
+        raise ValueError("Token has expired")
+    
+    except InvalidTokenError:
+        raise ValueError("Invalid token")

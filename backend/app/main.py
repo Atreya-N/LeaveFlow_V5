@@ -3,6 +3,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.auth.router import router as auth_router
+from app.dashboards.router import router as dashboard_router
+
 
 app = FastAPI(
     title = "LeaveFlow API",
@@ -11,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(dashboard_router)
 
 @app.get("/")
 def home():
@@ -26,3 +29,4 @@ def database_health(db: Session = Depends(get_db)):
         "database": "connected",
         "status": "healthy"
     }
+    

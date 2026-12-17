@@ -5,6 +5,7 @@ from app.models.employee import Employee
 from sqlalchemy import select
 from app.security.password import verify_password
 from app.security.token import create_access_token
+from app.auth.dependencies import require_admin
 
 router = APIRouter(
     prefix="/auth",
