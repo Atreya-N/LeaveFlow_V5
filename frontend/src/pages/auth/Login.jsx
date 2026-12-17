@@ -1,8 +1,12 @@
 import InputField from "../../components/common/InputField"
 import Logo from "../../components/common/Logo"
 import { useState } from "react"
+import { loginUser } from "../../api/auth"
+import { useNavigate } from "react-router-dom"
 
-function Login() {
+function Login({setUser}) {
+  const navigate = useNavigate()
+
   const [ formData, setFormData] = useState({
     employee_id: "",
     password: ""
@@ -17,11 +21,22 @@ function Login() {
     }))
   }
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
+  const handleSubmit = async (event) => {
+  event.preventDefault()
 
-    console.log("Login form submitted")
+  try {
+    const response = await loginUser(formData)
+
+    if (response.role === "admin") {
+      setUser(response)
+      navigate("/admin/dashboard")
+    }
+  } 
+  catch (error) {
+    console.error("Login failed:", error)
   }
+}
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 py-10">
 

@@ -1,8 +1,9 @@
-const API_BASE_URL = "http://127.0.0.1:8000"
+const API_BASE_URL = "http://localhost:8000"
 
 export const loginUser = async (credentials) => {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
         },
@@ -10,5 +11,27 @@ export const loginUser = async (credentials) => {
     })
 
     const data = await response.json()
+    
+    if (!response.ok) {
+        throw new Error(data.detail || "Login failed")
+    }
+
+    return data
+}
+
+export const getAdminDashboard = async (token) => {
+    const response = await fetch(`${API_BASE_URL}/admin/dashboard`, {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+        },
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to access dashboard")
+    }
+
     return data
 }

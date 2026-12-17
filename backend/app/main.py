@@ -4,12 +4,21 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.auth.router import router as auth_router
 from app.dashboards.router import router as dashboard_router
+from fastapi.middleware.cors import CORSMiddleware
 
 
 app = FastAPI(
     title = "LeaveFlow API",
     description = "Backend API for the LeaveFlow leave management system",
     version = "1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins = ["http://localhost:5173"],
+    allow_credentials = True,
+    allow_methods = ["*"],
+    allow_headers = ["*"],
 )
 
 app.include_router(auth_router)
@@ -29,4 +38,3 @@ def database_health(db: Session = Depends(get_db)):
         "database": "connected",
         "status": "healthy"
     }
-    

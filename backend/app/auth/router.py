@@ -6,6 +6,7 @@ from sqlalchemy import select
 from app.security.password import verify_password
 from app.security.token import create_access_token
 from app.auth.dependencies import require_admin
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 router = APIRouter(
     prefix="/auth",
@@ -13,7 +14,7 @@ router = APIRouter(
 )
 
 @router.post("/login", response_model = LoginResponse)
-def login(credentials: LoginRequest, db = Depends(get_db)):
+def login(credentials: LoginRequest, response: Response, db = Depends(get_db)):
     statement = select(Employee).where(
         Employee.employee_id == credentials.employee_id
     )
@@ -36,10 +37,18 @@ def login(credentials: LoginRequest, db = Depends(get_db)):
         employee.employee_id,
         employee.role
     )
+    
+    response.set_cookie(
+        key = "access_token",
+        value = access_token,
+        httponly = True,
+        secure = False,
+        samesite = "lax",
+        max_age = 1800
+    )
         
     return {
-        "access_token": access_token,
-        "token_type": "bearer",
+        "message": "Login successful",
         "employee_id": employee.employee_id,
         "role": employee.role
     }
