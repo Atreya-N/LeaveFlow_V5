@@ -1,6 +1,10 @@
 from fastapi import APIRouter, Depends
 from app.models.employee import Employee
 from app.auth.dependencies import require_admin, require_manager, require_employee
+from sqlalchemy.orm import Session
+from sqlalchemy import select, func
+from app.database.session import get_db
+from app.models.leave_application import LeaveApplication
 
 router = APIRouter(
     tags = ["Dashboards"]
