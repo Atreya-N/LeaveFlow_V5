@@ -5,7 +5,7 @@ from app.models.employee import Employee
 from sqlalchemy import select
 from app.security.password import verify_password
 from app.security.token import create_access_token
-from app.auth.dependencies import require_admin
+from app.auth.dependencies import require_admin, get_current_employee
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 router = APIRouter(
@@ -52,3 +52,21 @@ def login(credentials: LoginRequest, response: Response, db = Depends(get_db)):
         "employee_id": employee.employee_id,
         "role": employee.role
     }
+    
+@router.get("/me")
+def get_me(current_employee: Employee = Depends(get_current_employee)):
+    return {
+        "employee_id": current_employee.employee_id,
+        "role": current_employee.role
+    }
+
+@router.post("/logout")
+def logout(response: Response):
+    response.delete_cookie(
+        key="access_token",
+        httponly=True,
+        secure=False,
+        samesite="lax"
+    )
+
+    return {"message": "Logout successful"}

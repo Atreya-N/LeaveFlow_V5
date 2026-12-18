@@ -19,6 +19,21 @@ export const loginUser = async (credentials) => {
     return data
 }
 
+export const getCurrentUser = async () => {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        method: "GET",
+        credentials: "include",
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to restore session")
+    }
+
+    return data
+}
+
 export const getAdminDashboard = async (token) => {
     const response = await fetch(`${API_BASE_URL}/admin/dashboard`, {
         method: "GET",
@@ -34,4 +49,17 @@ export const getAdminDashboard = async (token) => {
     }
 
     return data
+}
+
+export const logoutUser = async () => {
+    const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+    })
+
+    if (!response.ok) {
+        throw new Error("Logout failed")
+    }
+
+    return response.json()
 }

@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Cookie
 from fastapi.security import OAuth2PasswordBearer
 from app.security.token import verify_access_token
 
@@ -10,7 +10,15 @@ from app.models.employee import Employee
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl = "/auth/login")
 
-def get_token_payload(token: str = Depends(oauth2_scheme)) -> dict:
+def get_token_payload(
+    token: str | None = Cookie(default = None , alias = "access_token")
+    ) -> dict:
+    
+    if token is None:
+        raise HTTPException(
+            status_code = 401,
+            detail = "Authentication required"
+        )
     try:
         payload = verify_access_token(token)
         return payload
