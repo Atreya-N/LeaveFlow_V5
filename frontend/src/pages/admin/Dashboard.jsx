@@ -1,21 +1,24 @@
+import Sidebar from "../../components/admin/Sidebar"
+import TopNavbar from "../../components/admin/TopNavbar"
+import WelcomeSection from "../../components/admin/WelcomeSection"
+import StatsGrid from "../../components/admin/StatsGrid"
+import UserManagement from "../../components/admin/UserManagement"
+
 function Dashboard({ onLogout }) {
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
-      <h1 className="text-2xl font-bold text-slate-800">
-        Admin Dashboard
-      </h1>
-      <br/>
-      <br/>
-      <h1 className="text-1xl text-slate-500">
-        My Leaves
-      </h1>
+    <div className="min-h-screen bg-[#f4f6fa]">
 
-      <button
-        onClick={onLogout}
-        className="mt-180 rounded-lg bg-red-600 px-5 py-2 text-white hover:bg-blue-700"
-      >
-        Logout
-      </button>
+      <Sidebar />
+
+      <main className="ml-[255px] min-h-screen">
+        <TopNavbar />
+        <h1 className="p-8 text-2xl font-bold text-[#243b64]">
+          <WelcomeSection />
+          <StatsGrid />
+          <UserManagement />
+        </h1>
+      </main>
+
     </div>
   )
 }
