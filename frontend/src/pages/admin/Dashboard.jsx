@@ -3,6 +3,7 @@ import TopNavbar from "../../components/admin/TopNavbar"
 import WelcomeSection from "../../components/admin/WelcomeSection"
 import StatsGrid from "../../components/admin/StatsGrid"
 import UserManagement from "../../components/admin/UserManagement"
+import LeaveActivity from "../../components/admin/LeaveActivity"
 
 function Dashboard({ onLogout }) {
   return (
@@ -16,6 +17,7 @@ function Dashboard({ onLogout }) {
           <WelcomeSection />
           <StatsGrid />
           <UserManagement />
+          <LeaveActivity />
         </h1>
       </main>
 
