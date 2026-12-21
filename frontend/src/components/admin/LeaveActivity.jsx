@@ -1,0 +1,22 @@
+import LeaveRequestsTable from "./LeaveRequestsTable"
+
+function LeaveActivity() {
+  return (
+    <section id="leave-activity" className="mb-[35px] scroll-mt-[95px]">
+
+      <div className="mb-8">
+        <h2 className="mb-1 text-[19px] font-bold text-[#243b64]">
+          Leave Activity
+        </h2>
+
+        <p className="text-[12px] text-[#8792a2]">
+          View and monitor employee leave requests across the organisation.
+        </p>
+        <LeaveRequestsTable />
+      </div>
+
+    </section>
+  )
+}
+
+export default LeaveActivity
