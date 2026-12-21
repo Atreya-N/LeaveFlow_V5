@@ -1,10 +1,10 @@
+
 import Sidebar from "../../components/admin/Sidebar"
 import TopNavbar from "../../components/admin/TopNavbar"
 import WelcomeSection from "../../components/admin/WelcomeSection"
 import StatsGrid from "../../components/admin/StatsGrid"
 import UserManagement from "../../components/admin/UserManagement"
 import LeaveActivity from "../../components/admin/LeaveActivity"
-import ManagerAssignments from "../../components/admin/ManagerAssignments"
 import DashboardFooter from "../../components/admin/DashboardFooter"
 
 import { useEffect, useState } from "react"
@@ -59,9 +59,12 @@ function Dashboard({ user, onLogout }) {
         "--theme-text": theme.text,
       }}
     >
-    <Sidebar user={user} onLogout={onLogout} />
+      <Sidebar user={user} onLogout={onLogout} />
 
-      <main className="ml-[255px] min-h-screen">
+      <main
+        id="overview"
+        className="ml-[255px] min-h-screen"
+      >
         <TopNavbar user={user} />
 
         <div className="mx-auto max-w-[1550px] px-[4%] py-[35px]">
@@ -69,7 +72,6 @@ function Dashboard({ user, onLogout }) {
           <StatsGrid stats={stats} />
           <UserManagement />
           <LeaveActivity />
-          <ManagerAssignments />
         </div>
 
         <DashboardFooter />

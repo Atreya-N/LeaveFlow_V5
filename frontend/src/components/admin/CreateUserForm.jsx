@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { createUser } from "../../api/admin"
+import { useEffect, useState } from "react"
+import { createUser, getManagers } from "../../api/admin"
 
 function CreateUserForm() {
   const [employeeId, setEmployeeId] = useState("")
@@ -8,6 +8,21 @@ function CreateUserForm() {
   const [managerId, setManagerId] = useState("")
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
+  const [managers, setManagers] = useState([])
+  const [managerError, setManagerError] = useState("")
+
+  useEffect(() => {
+    const fetchManagers = async () => {
+      try {
+        const data = await getManagers()
+        setManagers(data)
+      } catch (err) {
+        setManagerError(err.message)
+      }
+    }
+
+    fetchManagers()
+  }, [])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -111,11 +126,21 @@ function CreateUserForm() {
               className="w-full appearance-none rounded-md border border-[#dce2ea] bg-white px-3 py-3 pr-10 text-[13px] text-[#46566b] outline-none transition focus:border-[#9aaac0]"
             >
               <option value="">Select manager</option>
+
+              {managers.map((manager) => (
+                <option key={manager.id} value={manager.id}>
+                  {manager.employee_id}
+                </option>
+              ))}
             </select>
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-[#778396]">
               ▼
             </span>
           </div>
+
+          {managerError && (
+            <p className="mt-2 text-xs text-red-600">{managerError}</p>
+          )}
         </div>
 
       </div>

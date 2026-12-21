@@ -48,3 +48,18 @@ export const getUsers = async () => {
 
     return data
 }
+
+export const getManagers = async () => {
+    const response = await fetch(`${API_BASE_URL}/users/managers/`, {
+        method: "GET",
+        credentials: "include",
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to fetch managers")
+    }
+
+    return data
+}

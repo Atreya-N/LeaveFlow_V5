@@ -99,3 +99,21 @@ def get_users(
         }
         for user in users
     ]
+
+
+@router.get("/managers/")
+def get_managers(
+    current_admin: Employee = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    managers = db.scalars(
+        select(Employee).where(Employee.role == "manager")
+    ).all()
+
+    return [
+        {
+            "id": manager.id,
+            "employee_id": manager.employee_id
+        }
+        for manager in managers
+    ]

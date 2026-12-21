@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Users,
   CalendarDays,
-  ArrowLeftRight,
   LogOut,
 } from "lucide-react"
 
@@ -34,7 +33,6 @@ function Sidebar({ user, onLogout }) {
 
       {/* Navigation */}
       <nav className="flex flex-col gap-[7px]">
-
         <a
           href="#overview"
           className="flex items-center gap-[13px] rounded-[7px] px-[14px] py-[13px] text-[13px] font-bold"
@@ -62,20 +60,10 @@ function Sidebar({ user, onLogout }) {
           <CalendarDays size={17} strokeWidth={1.8} />
           Leave Activity
         </a>
-
-        <a
-          href="#assignments"
-          className="flex items-center gap-[13px] rounded-[7px] px-[14px] py-[13px] text-[13px] font-medium text-white/85 transition hover:bg-white/15 hover:text-white"
-        >
-          <ArrowLeftRight size={17} strokeWidth={1.8} />
-          Manager Assignments
-        </a>
-
       </nav>
 
       {/* Bottom section */}
       <div className="mt-auto border-t border-white/20 pt-[18px]">
-
         <div className="mb-[10px] flex items-center gap-[10px] px-2 py-3">
           <div
             className="flex h-[37px] w-[37px] items-center justify-center rounded-full bg-white font-bold"
@@ -102,7 +90,6 @@ function Sidebar({ user, onLogout }) {
           <LogOut size={17} strokeWidth={1.8} />
           Logout
         </button>
-
       </div>
     </aside>
   )

@@ -22,6 +22,14 @@ function UsersTable() {
     fetchUsers()
   }, [])
 
+  const getManagerEmployeeId = (managerId) => {
+    const manager = users.find(
+      (user) => user.id === managerId
+    )
+
+    return manager ? manager.employee_id : "—"
+  }
+
   return (
     <div className="overflow-hidden rounded-[11px] border border-[#e7ebf1] bg-white p-[25px] shadow-sm">
 
@@ -104,7 +112,9 @@ function UsersTable() {
                     </td>
 
                     <td className="px-4 py-4 text-[12px] text-[#46566b]">
-                      {user.manager_id ?? "—"}
+                      {user.manager_id
+                        ? getManagerEmployeeId(user.manager_id)
+                        : "—"}
                     </td>
                   </tr>
                 ))
