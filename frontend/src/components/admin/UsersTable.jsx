@@ -1,56 +1,119 @@
+
+import { useEffect, useState } from "react"
+import { getUsers } from "../../api/admin"
+
 function UsersTable() {
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const data = await getUsers()
+        setUsers(data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchUsers()
+  }, [])
+
   return (
     <div className="overflow-hidden rounded-[11px] border border-[#e7ebf1] bg-white p-[25px] shadow-sm">
 
-      <h3 className="mb-5 text-[15px] font-bold text-[#243b64]">
+      <h3
+        className="mb-5 text-[15px] font-bold"
+        style={{ color: "var(--theme-primary)" }}
+      >
         Existing Users
       </h3>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[750px] border-collapse text-left">
+      {loading && (
+        <p className="py-4 text-[13px] text-[#52647a]">
+          Loading users...
+        </p>
+      )}
 
-          <thead>
-            <tr className="bg-[#f3f6fa]">
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
-                USER ID
-              </th>
+      {error && (
+        <p className="py-4 text-[13px] text-red-600">
+          {error}
+        </p>
+      )}
 
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
-                USERNAME
-              </th>
+      {!loading && !error && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[750px] border-collapse text-left">
 
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
-                ROLE
-              </th>
+            <thead>
+              <tr className="bg-[#f3f6fa]">
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+                  USER ID
+                </th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+                  USERNAME
+                </th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+                  ROLE
+                </th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+                  ASSIGNED MANAGER
+                </th>
+              </tr>
+            </thead>
 
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
-                ASSIGNED MANAGER
-              </th>
-            </tr>
-          </thead>
+            <tbody>
+              {users.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="4"
+                    className="px-4 py-5 text-center text-[12px] text-[#778396]"
+                  >
+                    No users found.
+                  </td>
+                </tr>
+              ) : (
+                users.map((user) => (
+                  <tr
+                    key={user.id}
+                    className="border-b border-[#e7ebf1] hover:bg-[#fafbfd]"
+                  >
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {user.id}
+                    </td>
 
-          <tbody>
-            <tr className="border-b border-[#e7ebf1] hover:bg-[#fafbfd]">
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">0001</td>
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">Administrator</td>
-              <td className="px-4 py-4">
-                <span className="rounded-full bg-[#e3edfc] px-3 py-1 text-[10px] font-semibold text-[#3567b7]">
-                  ADMIN
-                </span>
-              </td>
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">—</td>
-            </tr>
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {user.employee_id}
+                    </td>
 
-            <tr className="hover:bg-[#fafbfd]">
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">—</td>
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">No users yet</td>
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">—</td>
-              <td className="px-4 py-4 text-[12px] text-[#46566b]">—</td>
-            </tr>
-          </tbody>
+                    <td className="px-4 py-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase ${
+                          user.role === "admin"
+                            ? "bg-[#fde8e8] text-[#b54747]"
+                            : user.role === "manager"
+                            ? "bg-[#e4f3e9] text-[#2f7a4d]"
+                            : "bg-[#e3edfc] text-[#3567b7]"
+                        }`}
+                      >
+                        {user.role}
+                      </span>
+                    </td>
 
-        </table>
-      </div>
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {user.manager_id ?? "—"}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+
+          </table>
+        </div>
+      )}
 
     </div>
   )

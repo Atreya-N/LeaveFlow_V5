@@ -6,12 +6,15 @@ function StatCard({ title, value, icon }) {
           {title}
         </span>
 
-        <span className="text-xl text-[#243b64]">
+        <span style={{ color: "var(--theme-primary)" }}>
           {icon}
         </span>
       </div>
 
-      <div className="text-[27px] font-bold text-[#243b64]">
+      <div
+        className="text-[27px] font-bold"
+        style={{ color: "var(--theme-primary)" }}
+      >
         {value}
       </div>
     </div>

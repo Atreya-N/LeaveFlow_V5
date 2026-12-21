@@ -1,9 +1,11 @@
-
 function LeaveRequestsTable() {
   return (
     <div className="overflow-hidden rounded-[11px] border border-[#e7ebf1] bg-white p-[25px] shadow-sm">
 
-      <h3 className="mb-5 text-[15px] font-bold text-[#243b64]">
+      <h3
+        className="mb-5 text-[15px] font-bold"
+        style={{ color: "var(--theme-primary)" }}
+      >
         All Leave Requests
       </h3>
 

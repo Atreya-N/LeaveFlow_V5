@@ -14,3 +14,37 @@ export const getAdminDashboard = async() => {
 
     return data 
 }
+
+export const createUser = async (userData) => {
+    const response = await fetch(`${API_BASE_URL}/users/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(userData),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to create user")
+    }
+
+    return data
+}
+
+export const getUsers = async () => {
+    const response = await fetch(`${API_BASE_URL}/users/`, {
+        method: "GET",
+        credentials: "include",
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to fetch users")
+    }
+
+    return data
+}

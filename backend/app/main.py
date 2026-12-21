@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.auth.router import router as auth_router
 from app.dashboards.router import router as dashboard_router
+from app.users.router import router as users_router
 from fastapi.middleware.cors import CORSMiddleware
 
 
@@ -23,6 +24,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(dashboard_router)
+app.include_router(users_router)
 
 @app.get("/")
 def home():
