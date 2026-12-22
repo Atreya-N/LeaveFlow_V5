@@ -1,12 +1,11 @@
-
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import select
 
 from app.database.session import get_db
 from app.models.employee import Employee
 from app.users.schemas import CreateUserRequest
-from app.auth.dependencies import require_admin
+from app.auth.dependencies import require_admin, require_manager
 from app.security.password import hash_password
 
 
@@ -22,7 +21,6 @@ def create_user(
     current_admin: Employee = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
-    # Check whether employee ID already exists
     existing_user = db.scalar(
         select(Employee).where(
             Employee.employee_id == user_data.employee_id
@@ -35,14 +33,12 @@ def create_user(
             detail="Employee ID already exists"
         )
 
-    # Validate user role
     if user_data.role not in ["employee", "manager", "admin"]:
         raise HTTPException(
             status_code=400,
             detail="Invalid user role"
         )
 
-    # Validate manager assignment
     if user_data.manager_id is not None:
         manager = db.scalar(
             select(Employee).where(
@@ -57,10 +53,8 @@ def create_user(
                 detail="Invalid manager assignment"
             )
 
-    # Hash password
     hashed_password = hash_password(user_data.password)
 
-    # Create new employee
     new_user = Employee(
         employee_id=user_data.employee_id,
         password_hash=hashed_password,
@@ -68,26 +62,25 @@ def create_user(
         manager_id=user_data.manager_id
     )
 
-    # Save user to database
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
 
-    # Return success response
     return {
         "message": "User created successfully",
         "employee_id": new_user.employee_id,
         "role": new_user.role,
         "manager_id": new_user.manager_id
     }
-    
+
+
 @router.get("/")
 def get_users(
     current_admin: Employee = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
     users = db.scalars(
-        select(Employee)
+        select(Employee).order_by(Employee.employee_id)
     ).all()
 
     return [
@@ -107,7 +100,9 @@ def get_managers(
     db: Session = Depends(get_db)
 ):
     managers = db.scalars(
-        select(Employee).where(Employee.role == "manager")
+        select(Employee)
+        .where(Employee.role == "manager")
+        .order_by(Employee.employee_id)
     ).all()
 
     return [
@@ -116,4 +111,57 @@ def get_managers(
             "employee_id": manager.employee_id
         }
         for manager in managers
+    ]
+
+
+@router.get("/assignments/")
+def get_manager_assignments(
+    current_admin: Employee = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    assigned_users = db.scalars(
+        select(Employee)
+        .where(
+            Employee.manager_id.is_not(None),
+            Employee.role.in_(["employee", "manager"])
+        )
+        .options(selectinload(Employee.manager))
+        .order_by(Employee.employee_id)
+    ).all()
+
+    return [
+        {
+            "employee_id": user.id,
+            "employee_number": user.employee_id,
+            "role": user.role,
+            "manager_id": user.manager.id,
+            "manager_number": user.manager.employee_id
+        }
+        for user in assigned_users
+        if user.manager is not None
+    ]
+
+
+@router.get("/team/")
+def get_manager_team(
+    current_manager: Employee = Depends(require_manager),
+    db: Session = Depends(get_db)
+):
+    team_members = db.scalars(
+        select(Employee)
+        .where(
+            Employee.manager_id == current_manager.id,
+            Employee.role.in_(["employee", "manager"])
+        )
+        .order_by(Employee.employee_id)
+    ).all()
+
+    return [
+        {
+            "id": employee.id,
+            "employee_id": employee.employee_id,
+            "role": employee.role,
+            "manager_id": employee.manager_id
+        }
+        for employee in team_members
     ]

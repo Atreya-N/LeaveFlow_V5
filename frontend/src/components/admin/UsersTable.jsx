@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react"
 import { getUsers } from "../../api/admin"
 
@@ -53,21 +52,31 @@ function UsersTable() {
       )}
 
       {!loading && !error && (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[750px] border-collapse text-left">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full table-fixed border-collapse text-left">
+
+            <colgroup>
+              <col className="w-[18%]" />
+              <col className="w-[22%]" />
+              <col className="w-[26%]" />
+              <col className="w-[34%]" />
+            </colgroup>
 
             <thead>
               <tr className="bg-[#f3f6fa]">
-                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+                <th className="px-4 py-3 text-center text-[11px] font-bold text-[#52647a]">
                   USER ID
                 </th>
-                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+
+                <th className="px-4 py-3 text-center text-[11px] font-bold text-[#52647a]">
                   USERNAME
                 </th>
-                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+
+                <th className="px-4 py-3 text-center text-[11px] font-bold text-[#52647a]">
                   ROLE
                 </th>
-                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">
+
+                <th className="px-4 py-3 text-center text-[11px] font-bold text-[#52647a]">
                   ASSIGNED MANAGER
                 </th>
               </tr>
@@ -78,7 +87,7 @@ function UsersTable() {
                 <tr>
                   <td
                     colSpan="4"
-                    className="px-4 py-5 text-center text-[12px] text-[#778396]"
+                    className="px-4 py-6 text-center text-[12px] text-[#778396]"
                   >
                     No users found.
                   </td>
@@ -89,17 +98,17 @@ function UsersTable() {
                     key={user.id}
                     className="border-b border-[#e7ebf1] hover:bg-[#fafbfd]"
                   >
-                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                    <td className="px-4 py-4 text-center text-[12px] text-[#46566b]">
                       {user.id}
                     </td>
 
-                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                    <td className="px-4 py-4 text-center text-[12px] text-[#46566b]">
                       {user.employee_id}
                     </td>
 
-                    <td className="px-4 py-4">
+                    <td className="px-4 py-4 text-center">
                       <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase ${
+                        className={`inline-block rounded-full px-3 py-1 text-[10px] font-semibold uppercase ${
                           user.role === "admin"
                             ? "bg-[#fde8e8] text-[#b54747]"
                             : user.role === "manager"
@@ -111,7 +120,7 @@ function UsersTable() {
                       </span>
                     </td>
 
-                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                    <td className="px-4 py-4 text-center text-[12px] text-[#46566b]">
                       {user.manager_id
                         ? getManagerEmployeeId(user.manager_id)
                         : "—"}

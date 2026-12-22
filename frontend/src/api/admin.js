@@ -63,3 +63,33 @@ export const getManagers = async () => {
 
     return data
 }
+
+export const getManagerAssignments = async () => {
+    const response = await fetch(`${API_BASE_URL}/users/assignments/`, {
+        method: "GET",
+        credentials: "include",
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to fetch manager assignments")
+    }
+
+    return data
+}
+
+export const getAllLeaveRequests = async () => {
+    const response = await fetch(`${API_BASE_URL}/leave/admin/requests/`, {
+        method: "GET",
+        credentials: "include",
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to fetch leave requests")
+    }
+
+    return data
+}

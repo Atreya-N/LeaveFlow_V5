@@ -1,4 +1,27 @@
+
+import { useEffect, useState } from "react"
+import { getAllLeaveRequests } from "../../api/admin"
+
 function LeaveRequestsTable() {
+  const [requests, setRequests] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const data = await getAllLeaveRequests()
+        setRequests(data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchRequests()
+  }, [])
+
   return (
     <div className="overflow-hidden rounded-[11px] border border-[#e7ebf1] bg-white p-[25px] shadow-sm">
 
@@ -9,31 +32,95 @@ function LeaveRequestsTable() {
         All Leave Requests
       </h3>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[950px] border-collapse text-left">
+      {loading && (
+        <p className="py-4 text-[13px] text-[#52647a]">
+          Loading leave requests...
+        </p>
+      )}
 
-          <thead>
-            <tr className="bg-[#f3f6fa]">
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">REQUEST ID</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">EMPLOYEE</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">LEAVE TYPE</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">START DATE</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">END DATE</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">STATUS</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">MANAGER REMARKS</th>
-            </tr>
-          </thead>
+      {error && (
+        <p className="py-4 text-[13px] text-red-600">
+          {error}
+        </p>
+      )}
 
-          <tbody>
-            <tr className="border-b border-[#e7ebf1] hover:bg-[#fafbfd]">
-              <td colSpan="7" className="px-4 py-6 text-center text-[12px] text-[#8792a2]">
-                No leave requests available.
-              </td>
-            </tr>
-          </tbody>
+      {!loading && !error && (
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[950px] border-collapse text-left">
 
-        </table>
-      </div>
+            <thead>
+              <tr className="bg-[#f3f6fa]">
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">REQUEST ID</th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">EMPLOYEE</th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">LEAVE TYPE</th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">START DATE</th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">END DATE</th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">STATUS</th>
+                <th className="px-4 py-3 text-[11px] font-bold text-[#52647a]">REASON</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {requests.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="7"
+                    className="px-4 py-6 text-center text-[12px] text-[#8792a2]"
+                  >
+                    No leave requests available.
+                  </td>
+                </tr>
+              ) : (
+                requests.map((request) => (
+                  <tr
+                    key={request.id}
+                    className="border-b border-[#e7ebf1] hover:bg-[#fafbfd]"
+                  >
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {request.id}
+                    </td>
+
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {request.employee_id}
+                    </td>
+
+                    <td className="px-4 py-4 text-[12px] text-[#46566b] capitalize">
+                      {request.leave_type}
+                    </td>
+
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {request.start_date}
+                    </td>
+
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {request.end_date}
+                    </td>
+
+                    <td className="px-4 py-4 text-[12px]">
+                      <span
+                        className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase ${
+                          request.status === "approved"
+                            ? "bg-[#e4f3e9] text-[#2f7a4d]"
+                            : request.status === "rejected"
+                            ? "bg-[#fde8e8] text-[#b54747]"
+                            : "bg-[#fff3dc] text-[#a66b16]"
+                        }`}
+                      >
+                        {request.status}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {request.reason}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+
+          </table>
+        </div>
+      )}
 
     </div>
   )
