@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 
 import Sidebar from "../../components/admin/Sidebar"
 import TopNavbar from "../../components/admin/TopNavbar"
@@ -7,11 +8,11 @@ import UserManagement from "../../components/admin/UserManagement"
 import LeaveActivity from "../../components/admin/LeaveActivity"
 import DashboardFooter from "../../components/admin/DashboardFooter"
 
-import { useEffect, useState } from "react"
 import { getAdminDashboard } from "../../api/admin"
 
 function Dashboard({ user, onLogout }) {
   const [stats, setStats] = useState(null)
+  const [activePane, setActivePane] = useState("overview")
 
   const themes = {
     employee: {
@@ -59,19 +60,34 @@ function Dashboard({ user, onLogout }) {
         "--theme-text": theme.text,
       }}
     >
-      <Sidebar user={user} onLogout={onLogout} />
+      <Sidebar
+        user={user}
+        onLogout={onLogout}
+        activePane={activePane}
+        onPaneChange={setActivePane}
+      />
 
-      <main
-        id="overview"
-        className="ml-[255px] min-h-screen"
-      >
+      <main className="ml-[255px] min-h-screen">
         <TopNavbar user={user} />
 
         <div className="mx-auto max-w-[1550px] px-[4%] py-[35px]">
-          <WelcomeSection user={user} />
-          <StatsGrid stats={stats} />
-          <UserManagement />
-          <LeaveActivity />
+
+          {activePane === "overview" && (
+            <>
+              <WelcomeSection user={user} />
+              <StatsGrid stats={stats} />
+              <UserManagement mode="overview" />
+            </>
+          )}
+
+          {activePane === "users" && (
+            <UserManagement mode="management" />
+          )}
+
+          {activePane === "leave-activity" && (
+            <LeaveActivity />
+          )}
+
         </div>
 
         <DashboardFooter />

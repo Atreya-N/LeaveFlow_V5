@@ -6,6 +6,7 @@ function LeaveRequestsTable() {
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [searchTerm, setSearchTerm] = useState("")
 
   useEffect(() => {
     const fetchRequests = async () => {
@@ -22,15 +23,39 @@ function LeaveRequestsTable() {
     fetchRequests()
   }, [])
 
+  const filteredRequests = requests.filter((request) => {
+    const search = searchTerm.toLowerCase().trim()
+
+    if (!search) return true
+
+    return (
+      String(request.employee_id || "").toLowerCase().includes(search) ||
+      String(request.manager_employee_id || "").toLowerCase().includes(search) ||
+      String(request.manager_id || "").toLowerCase().includes(search) ||
+      String(request.leave_type || "").toLowerCase().includes(search) ||
+      String(request.status || "").toLowerCase().includes(search)
+    )
+  })
+
   return (
     <div className="overflow-hidden rounded-[11px] border border-[#e7ebf1] bg-white p-[25px] shadow-sm">
 
-      <h3
-        className="mb-5 text-[15px] font-bold"
-        style={{ color: "var(--theme-primary)" }}
-      >
-        All Leave Requests
-      </h3>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <h3
+          className="text-[15px] font-bold"
+          style={{ color: "var(--theme-primary)" }}
+        >
+          All Leave Requests
+        </h3>
+
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search employee or manager ID..."
+          className="w-full max-w-[300px] rounded-[7px] border border-[#dce2ea] px-4 py-[10px] text-[12px] text-[#46566b] outline-none transition focus:border-[var(--theme-primary)]"
+        />
+      </div>
 
       {loading && (
         <p className="py-4 text-[13px] text-[#52647a]">
@@ -61,17 +86,19 @@ function LeaveRequestsTable() {
             </thead>
 
             <tbody>
-              {requests.length === 0 ? (
+              {filteredRequests.length === 0 ? (
                 <tr>
                   <td
                     colSpan="7"
                     className="px-4 py-6 text-center text-[12px] text-[#8792a2]"
                   >
-                    No leave requests available.
+                    {requests.length === 0
+                      ? "No leave requests available."
+                      : "No matching leave requests found."}
                   </td>
                 </tr>
               ) : (
-                requests.map((request) => (
+                filteredRequests.map((request) => (
                   <tr
                     key={request.id}
                     className="border-b border-[#e7ebf1] hover:bg-[#fafbfd]"

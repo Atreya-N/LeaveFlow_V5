@@ -34,3 +34,18 @@ export const getMyLeaveRequests = async () => {
 
   return data
 }
+
+export const getMyPaidLeaveBalance = async () => {
+  const response = await fetch(`${API_URL}/leave/my-balance/`, {
+    method: "GET",
+    credentials: "include",
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Failed to load paid leave balance")
+  }
+
+  return data
+}

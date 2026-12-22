@@ -2,8 +2,10 @@ import LeaveRequestsTable from "./LeaveRequestsTable"
 
 function LeaveActivity() {
   return (
-    <section id="leave-activity" className="mb-[35px] scroll-mt-[95px]">
-
+    <section
+      id="leave-activity"
+      className="mb-[35px]"
+    >
       <div className="mb-8">
         <h2
           className="mb-1 text-[19px] font-bold"
@@ -13,12 +15,11 @@ function LeaveActivity() {
         </h2>
 
         <p className="text-[12px] text-[#8792a2]">
-          View and monitor employee leave requests across the organisation.
+          View and monitor employee and manager leave requests across the organisation.
         </p>
 
         <LeaveRequestsTable />
       </div>
-
     </section>
   )
 }

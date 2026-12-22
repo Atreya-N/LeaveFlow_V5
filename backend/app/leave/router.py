@@ -39,7 +39,10 @@ def get_all_leave_requests(
 ):
     leave_requests = db.scalars(
         select(LeaveApplication)
-        .options(selectinload(LeaveApplication.employee))
+        .options(
+            selectinload(LeaveApplication.employee)
+            .selectinload(Employee.manager)
+        )
         .order_by(LeaveApplication.submitted_at.desc())
     ).all()
 
@@ -47,6 +50,11 @@ def get_all_leave_requests(
         {
             "id": leave.id,
             "employee_id": leave.employee.employee_id,
+            "manager_employee_id": (
+                leave.employee.manager.employee_id
+                if leave.employee.manager else None
+            ),
+            "manager_id": leave.employee.manager_id,
             "leave_type": leave.leave_type,
             "start_date": leave.start_date,
             "end_date": leave.end_date,
@@ -234,4 +242,13 @@ def apply_for_leave(
         "message": "Leave application submitted successfully",
         "request_id": leave_application.id,
         "status": leave_application.status
+    }
+
+
+@router.get("/my-balance/")
+def get_my_paid_leave_balance(
+    current_employee: Employee = Depends(get_current_employee)
+):
+    return {
+        "paid_leave_balance": current_employee.paid_leave_balance
     }

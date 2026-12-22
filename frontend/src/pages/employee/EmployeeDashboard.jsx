@@ -15,6 +15,7 @@ import DashboardFooter from "../../components/admin/DashboardFooter"
 import {
   applyForLeave,
   getMyLeaveRequests,
+  getMyPaidLeaveBalance,
 } from "../../api/employee"
 
 function EmployeeDashboard({ user, onLogout }) {
@@ -24,6 +25,8 @@ function EmployeeDashboard({ user, onLogout }) {
 
   const [leaveRequests, setLeaveRequests] = useState([])
   const [loading, setLoading] = useState(true)
+  const [balanceLoading, setBalanceLoading] = useState(true)
+  const [paidLeaveBalance, setPaidLeaveBalance] = useState(null)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -35,8 +38,6 @@ function EmployeeDashboard({ user, onLogout }) {
     reason: "",
   })
 
-  const paidLeaveBalance = 10
-
   const theme = {
     primary: "#2563a6",
     hover: "#1d4f87",
@@ -46,7 +47,6 @@ function EmployeeDashboard({ user, onLogout }) {
 
   const fetchLeaveRequests = async () => {
     try {
-      setError("")
       const data = await getMyLeaveRequests()
       setLeaveRequests(Array.isArray(data) ? data : [])
     } catch (err) {
@@ -56,8 +56,20 @@ function EmployeeDashboard({ user, onLogout }) {
     }
   }
 
+  const fetchPaidLeaveBalance = async () => {
+    try {
+      const data = await getMyPaidLeaveBalance()
+      setPaidLeaveBalance(data.paid_leave_balance)
+    } catch (err) {
+      setError(err.message || "Unable to load paid leave balance")
+    } finally {
+      setBalanceLoading(false)
+    }
+  }
+
   useEffect(() => {
     fetchLeaveRequests()
+    fetchPaidLeaveBalance()
   }, [])
 
   const approvedCounts = useMemo(() => {
@@ -98,21 +110,24 @@ function EmployeeDashboard({ user, onLogout }) {
       return
     }
 
-    if (
-      formData.leave_type === "paid_leave" &&
-      formData.start_date &&
-      formData.end_date
-    ) {
-      const start = new Date(`${formData.start_date}T00:00:00`)
-      const end = new Date(`${formData.end_date}T00:00:00`)
-      const requestedDays =
-        Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1
-
-      if (requestedDays > paidLeaveBalance) {
-        setError(
-          `Your current paid leave balance is ${paidLeaveBalance} days.`
-        )
+    if (formData.leave_type === "paid_leave") {
+      if (balanceLoading || paidLeaveBalance === null) {
+        setError("Unable to verify your paid leave balance. Please try again.")
         return
+      }
+
+      if (formData.start_date && formData.end_date) {
+        const start = new Date(`${formData.start_date}T00:00:00`)
+        const end = new Date(`${formData.end_date}T00:00:00`)
+        const requestedDays =
+          Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1
+
+        if (requestedDays > paidLeaveBalance) {
+          setError(
+            `Your current paid leave balance is ${paidLeaveBalance} days.`
+          )
+          return
+        }
       }
     }
 
@@ -190,6 +205,34 @@ function EmployeeDashboard({ user, onLogout }) {
       background: "bg-cyan-50",
     },
   ]
+
+  const balanceColor = balanceLoading || paidLeaveBalance === null
+    ? {
+        border: "border-blue-100",
+        background: "bg-blue-50",
+        icon: "text-blue-600",
+        text: "text-blue-700",
+      }
+    : paidLeaveBalance > 7
+      ? {
+          border: "border-green-200",
+          background: "bg-green-50",
+          icon: "text-green-600",
+          text: "text-green-700",
+        }
+      : paidLeaveBalance >= 4
+        ? {
+            border: "border-yellow-200",
+            background: "bg-yellow-50",
+            icon: "text-yellow-600",
+            text: "text-yellow-700",
+          }
+        : {
+            border: "border-red-200",
+            background: "bg-red-50",
+            icon: "text-red-600",
+            text: "text-red-700",
+          }
 
   return (
     <div
@@ -356,17 +399,34 @@ function EmployeeDashboard({ user, onLogout }) {
                         Leave Type
                       </label>
 
-                      <select
-                        name="leave_type"
-                        value={formData.leave_type}
-                        onChange={handleChange}
-                        required
-                        className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none focus:border-blue-500"
-                      >
-                        <option value="paid_leave">Paid Leave</option>
-                        <option value="unpaid_leave">Unpaid Leave</option>
-                        <option value="business_leave">Business Leave</option>
-                      </select>
+                      <div className="relative">
+                        <select
+                          name="leave_type"
+                          value={formData.leave_type}
+                          onChange={handleChange}
+                          required
+                          className="w-full appearance-none rounded-lg border border-[#dce3eb] bg-white px-4 py-3 pr-10 text-[13px] text-[#354357] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        >
+                          <option value="paid_leave">Paid Leave</option>
+                          <option value="unpaid_leave">Unpaid Leave</option>
+                          <option value="business_leave">Business Leave</option>
+                        </select>
+
+                        <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[#354357]">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="m6 9 6 6 6-6" />
+                          </svg>
+                        </div>
+                      </div>
                     </div>
 
                     <div>
@@ -374,10 +434,19 @@ function EmployeeDashboard({ user, onLogout }) {
                         Paid Leave Balance
                       </label>
 
-                      <div className="flex items-center gap-3 rounded-lg border border-blue-100 bg-blue-50 px-4 py-[11px]">
-                        <CalendarDays size={19} className="text-blue-600" />
-                        <span className="text-[14px] font-bold text-blue-700">
-                          {paidLeaveBalance} days
+                      <div
+                        className={`flex items-center gap-3 rounded-lg border px-4 py-[11px] ${balanceColor.border} ${balanceColor.background}`}
+                      >
+                        <CalendarDays
+                          size={19}
+                          className={balanceColor.icon}
+                        />
+                        <span className={`text-[14px] font-bold ${balanceColor.text}`}>
+                          {balanceLoading
+                            ? "Loading..."
+                            : paidLeaveBalance !== null
+                              ? `${paidLeaveBalance} days`
+                              : "Unavailable"}
                         </span>
                       </div>
                     </div>
@@ -434,7 +503,7 @@ function EmployeeDashboard({ user, onLogout }) {
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || balanceLoading}
                     className="flex items-center gap-2 rounded-lg bg-[#2563a6] px-6 py-3 text-[13px] font-semibold text-white transition hover:bg-[#1d4f87] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Send size={16} />

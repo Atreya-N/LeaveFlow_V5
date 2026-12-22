@@ -1,4 +1,3 @@
-
 import AssignmentsTable from "./AssignmentsTable"
 
 function ManagerAssignments() {

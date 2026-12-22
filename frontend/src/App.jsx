@@ -154,24 +154,13 @@ function App() {
 
   return (
     <Routes>
+      {/* Root Route - Always Open Login Page */}
       <Route
         path="/"
-        element={
-          <Navigate
-            to={
-              user?.role === "manager"
-                ? "/manager/my-leave"
-                : user?.role === "admin"
-                ? "/admin/dashboard"
-                : user?.role === "employee"
-                ? "/employee/overview"
-                : "/login"
-            }
-            replace
-          />
-        }
+        element={<Navigate to="/login" replace />}
       />
 
+      {/* Login Route */}
       <Route
         path="/login"
         element={<Login setUser={setUser} />}
@@ -234,6 +223,7 @@ function App() {
         }
       />
 
+      {/* Unknown Routes */}
       <Route
         path="*"
         element={<Navigate to="/login" replace />}

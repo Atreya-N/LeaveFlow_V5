@@ -1,11 +1,18 @@
-
 import CreateUserForm from "./CreateUserForm"
 import UsersTable from "./UsersTable"
 import ManagerAssignments from "./ManagerAssignments"
 
-function UserManagement() {
+function UserManagement({ mode = "management" }) {
+  if (mode === "overview") {
+    return (
+      <section id="overview-users" className="mb-[35px]">
+        <UsersTable />
+      </section>
+    )
+  }
+
   return (
-    <section id="users" className="mb-[35px] scroll-mt-[95px]">
+    <section id="users" className="mb-[35px]">
 
       <div className="mb-5">
         <h2
@@ -16,12 +23,14 @@ function UserManagement() {
         </h2>
 
         <p className="text-[12px] text-[#8792a2]">
-          Create, view and manage system users and their roles.
+          Create, view and manage system users, roles, manager assignments and paid leave balances.
         </p>
       </div>
 
       <CreateUserForm />
+
       <UsersTable />
+
       <ManagerAssignments />
 
     </section>
