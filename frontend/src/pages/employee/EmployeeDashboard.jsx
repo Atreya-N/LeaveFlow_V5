@@ -20,7 +20,6 @@ import {
 
 function EmployeeDashboard({ user, onLogout }) {
   const location = useLocation()
-
   const isApplyPage = location.pathname === "/employee/apply-leave"
 
   const [leaveRequests, setLeaveRequests] = useState([])
@@ -206,37 +205,38 @@ function EmployeeDashboard({ user, onLogout }) {
     },
   ]
 
-  const balanceColor = balanceLoading || paidLeaveBalance === null
-    ? {
-        border: "border-blue-100",
-        background: "bg-blue-50",
-        icon: "text-blue-600",
-        text: "text-blue-700",
-      }
-    : paidLeaveBalance > 7
+  const balanceColor =
+    balanceLoading || paidLeaveBalance === null
       ? {
-          border: "border-green-200",
-          background: "bg-green-50",
-          icon: "text-green-600",
-          text: "text-green-700",
+          border: "border-blue-100",
+          background: "bg-blue-50",
+          icon: "text-blue-600",
+          text: "text-blue-700",
         }
-      : paidLeaveBalance >= 4
+      : paidLeaveBalance > 7
         ? {
-            border: "border-yellow-200",
-            background: "bg-yellow-50",
-            icon: "text-yellow-600",
-            text: "text-yellow-700",
+            border: "border-green-200",
+            background: "bg-green-50",
+            icon: "text-green-600",
+            text: "text-green-700",
           }
-        : {
-            border: "border-red-200",
-            background: "bg-red-50",
-            icon: "text-red-600",
-            text: "text-red-700",
-          }
+        : paidLeaveBalance >= 4
+          ? {
+              border: "border-yellow-200",
+              background: "bg-yellow-50",
+              icon: "text-yellow-600",
+              text: "text-yellow-700",
+            }
+          : {
+              border: "border-red-200",
+              background: "bg-red-50",
+              icon: "text-red-600",
+              text: "text-red-700",
+            }
 
   return (
     <div
-      className="min-h-screen bg-[#f4f6fa]"
+      className="min-h-screen bg-[#f4f6fa] text-[#263445]"
       style={{
         "--theme-primary": theme.primary,
         "--theme-hover": theme.hover,
@@ -250,12 +250,15 @@ function EmployeeDashboard({ user, onLogout }) {
         <TopNavbar user={user} />
 
         <div className="mx-auto w-full max-w-[1550px] flex-1 px-[4%] py-[35px]">
-          <div className={`mb-8 ${isApplyPage ? "text-center" : ""}`}>
-            <h1 className="text-[25px] font-bold text-[#263445]">
+          <div className={`mb-[30px] ${isApplyPage ? "text-center" : ""}`}>
+            <h1
+              className="mb-[9px] text-[27px] font-bold"
+              style={{ color: "var(--theme-primary)" }}
+            >
               {isApplyPage ? "Apply for Leave" : "Employee Overview"}
             </h1>
 
-            <p className="mt-2 text-[13px] text-[#8792a2]">
+            <p className="text-[14px] text-[#778396]">
               {isApplyPage
                 ? "Submit a new leave application."
                 : "View your approved leave statistics and application history."}
@@ -263,13 +266,13 @@ function EmployeeDashboard({ user, onLogout }) {
           </div>
 
           {error && (
-            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-700">
+            <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-[13px] font-medium text-green-700">
               {success}
             </div>
           )}
@@ -287,7 +290,7 @@ function EmployeeDashboard({ user, onLogout }) {
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-[12px] font-medium text-[#8792a2]">
+                          <p className="text-[12px] font-medium text-[#778396]">
                             {stat.title}
                           </p>
 
@@ -307,10 +310,14 @@ function EmployeeDashboard({ user, onLogout }) {
 
               <div className="overflow-hidden rounded-xl border border-[#e8edf3] bg-white shadow-sm">
                 <div className="border-b border-[#edf0f4] px-6 py-5">
-                  <h2 className="text-[16px] font-bold text-[#263445]">
+                  <h2
+                    className="text-[17px] font-bold"
+                    style={{ color: "var(--theme-primary)" }}
+                  >
                     Leave History
                   </h2>
-                  <p className="mt-1 text-[12px] text-[#8792a2]">
+
+                  <p className="mt-1 text-[13px] text-[#778396]">
                     All your submitted leave applications and their statuses.
                   </p>
                 </div>
@@ -318,7 +325,7 @@ function EmployeeDashboard({ user, onLogout }) {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[750px] text-left">
                     <thead className="bg-[#f8fafc]">
-                      <tr className="text-[11px] font-bold uppercase tracking-wide text-[#8792a2]">
+                      <tr className="text-[11px] font-bold uppercase tracking-wide text-[#778396]">
                         <th className="px-6 py-4">Leave Type</th>
                         <th className="px-6 py-4">Start Date</th>
                         <th className="px-6 py-4">End Date</th>
@@ -332,7 +339,7 @@ function EmployeeDashboard({ user, onLogout }) {
                         <tr>
                           <td
                             colSpan="5"
-                            className="px-6 py-10 text-center text-[13px] text-[#8792a2]"
+                            className="px-6 py-10 text-center text-[13px] text-[#778396]"
                           >
                             Loading leave history...
                           </td>
@@ -341,15 +348,18 @@ function EmployeeDashboard({ user, onLogout }) {
                         <tr>
                           <td
                             colSpan="5"
-                            className="px-6 py-10 text-center text-[13px] text-[#8792a2]"
+                            className="px-6 py-10 text-center text-[13px] text-[#778396]"
                           >
                             No leave applications found.
                           </td>
                         </tr>
                       ) : (
                         leaveRequests.map((request) => (
-                          <tr key={request.id} className="text-[12px] text-[#536174]">
-                            <td className="px-6 py-4 font-semibold capitalize">
+                          <tr
+                            key={request.id}
+                            className="text-[13px] text-[#536174]"
+                          >
+                            <td className="px-6 py-4 font-semibold text-[#263445]">
                               {getLeaveTypeLabel(request.leave_type)}
                             </td>
 
@@ -367,7 +377,7 @@ function EmployeeDashboard({ user, onLogout }) {
 
                             <td className="px-6 py-4">
                               <span
-                                className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize ${getStatusStyle(request.status)}`}
+                                className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize ${getStatusStyle(request.status)}`}
                               >
                                 {request.status || "Pending"}
                               </span>
@@ -384,10 +394,14 @@ function EmployeeDashboard({ user, onLogout }) {
             <div className="flex w-full justify-center">
               <div className="w-full max-w-[1000px] rounded-xl border border-[#e8edf3] bg-white p-7 shadow-sm">
                 <div className="mb-7">
-                  <h2 className="text-[17px] font-bold text-[#263445]">
+                  <h2
+                    className="text-[17px] font-bold"
+                    style={{ color: "var(--theme-primary)" }}
+                  >
                     Leave Application Form
                   </h2>
-                  <p className="mt-1 text-[12px] text-[#8792a2]">
+
+                  <p className="mt-1 text-[13px] text-[#778396]">
                     Enter the details of the leave you wish to apply for.
                   </p>
                 </div>
@@ -395,7 +409,7 @@ function EmployeeDashboard({ user, onLogout }) {
                 <form onSubmit={handleSubmit}>
                   <div className="mb-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
-                      <label className="mb-2 block text-[12px] font-semibold text-[#536174]">
+                      <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                         Leave Type
                       </label>
 
@@ -405,14 +419,14 @@ function EmployeeDashboard({ user, onLogout }) {
                           value={formData.leave_type}
                           onChange={handleChange}
                           required
-                          className="w-full appearance-none rounded-lg border border-[#dce3eb] bg-white px-4 py-3 pr-10 text-[13px] text-[#354357] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                          className="w-full appearance-none rounded-lg border border-[#dce3eb] bg-white px-4 py-3 pr-10 text-[13px] text-[#354357] outline-none transition focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                         >
                           <option value="paid_leave">Paid Leave</option>
                           <option value="unpaid_leave">Unpaid Leave</option>
                           <option value="business_leave">Business Leave</option>
                         </select>
 
-                        <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[#354357]">
+                        <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[#536174]">
                           <svg
                             width="16"
                             height="16"
@@ -430,7 +444,7 @@ function EmployeeDashboard({ user, onLogout }) {
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[12px] font-semibold text-[#536174]">
+                      <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                         Paid Leave Balance
                       </label>
 
@@ -441,6 +455,7 @@ function EmployeeDashboard({ user, onLogout }) {
                           size={19}
                           className={balanceColor.icon}
                         />
+
                         <span className={`text-[14px] font-bold ${balanceColor.text}`}>
                           {balanceLoading
                             ? "Loading..."
@@ -454,7 +469,7 @@ function EmployeeDashboard({ user, onLogout }) {
 
                   <div className="mb-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
-                      <label className="mb-2 block text-[12px] font-semibold text-[#536174]">
+                      <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                         Start Date
                       </label>
 
@@ -464,12 +479,12 @@ function EmployeeDashboard({ user, onLogout }) {
                         value={formData.start_date}
                         onChange={handleChange}
                         required
-                        className="w-full rounded-lg border border-[#dce3eb] px-4 py-3 text-[13px] text-[#354357] outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[12px] font-semibold text-[#536174]">
+                      <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                         End Date
                       </label>
 
@@ -480,13 +495,13 @@ function EmployeeDashboard({ user, onLogout }) {
                         min={formData.start_date || undefined}
                         onChange={handleChange}
                         required
-                        className="w-full rounded-lg border border-[#dce3eb] px-4 py-3 text-[13px] text-[#354357] outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                       />
                     </div>
                   </div>
 
                   <div className="mb-7">
-                    <label className="mb-2 block text-[12px] font-semibold text-[#536174]">
+                    <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                       Reason
                     </label>
 
@@ -497,14 +512,25 @@ function EmployeeDashboard({ user, onLogout }) {
                       required
                       rows="4"
                       placeholder="Enter the reason for your leave application..."
-                      className="w-full resize-y rounded-lg border border-[#dce3eb] px-4 py-3 text-[13px] text-[#354357] outline-none focus:border-blue-500"
+                      className="w-full resize-y rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition placeholder:text-[#8792a2] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting || balanceLoading}
-                    className="flex items-center gap-2 rounded-lg bg-[#2563a6] px-6 py-3 text-[13px] font-semibold text-white transition hover:bg-[#1d4f87] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex items-center gap-2 rounded-lg px-6 py-3 text-[13px] font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+                    style={{
+                      backgroundColor: "var(--theme-primary)",
+                    }}
+                    onMouseEnter={(event) => {
+                      event.currentTarget.style.backgroundColor =
+                        "var(--theme-hover)"
+                    }}
+                    onMouseLeave={(event) => {
+                      event.currentTarget.style.backgroundColor =
+                        "var(--theme-primary)"
+                    }}
                   >
                     <Send size={16} />
                     {submitting ? "Submitting..." : "Submit Leave Application"}

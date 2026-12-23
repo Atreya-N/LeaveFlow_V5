@@ -1,6 +1,7 @@
 import CreateUserForm from "./CreateUserForm"
 import UsersTable from "./UsersTable"
-import ManagerAssignments from "./ManagerAssignments"
+import ManagerAssignmentManagement from "./ManagerAssignments"
+import PaidLeaveAllocation from "./PaidLeaveAllocation"
 
 function UserManagement({ mode = "management" }) {
   if (mode === "overview") {
@@ -13,7 +14,6 @@ function UserManagement({ mode = "management" }) {
 
   return (
     <section id="users" className="mb-[35px]">
-
       <div className="mb-5">
         <h2
           className="mb-1 text-[19px] font-bold"
@@ -31,8 +31,9 @@ function UserManagement({ mode = "management" }) {
 
       <UsersTable />
 
-      <ManagerAssignments />
+      <ManagerAssignmentManagement />
 
+      <PaidLeaveAllocation />
     </section>
   )
 }

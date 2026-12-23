@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 import { createUser, getManagers } from "../../api/admin"
 
@@ -51,6 +52,26 @@ function CreateUserForm() {
     }
   }
 
+  const selectClass =
+    "w-full cursor-pointer appearance-none rounded-lg border border-[#dce2ea] bg-[#f8fafc] px-4 py-3 pr-10 text-[13px] text-[#46566b] outline-none transition-all focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-light)]"
+
+  const DropdownArrow = () => (
+    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#778396]">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
+  )
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -64,7 +85,6 @@ function CreateUserForm() {
       </h3>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-
         <div>
           <label className="mb-2 block text-[12px] font-semibold text-[#52647a]">
             Username / Employee Number
@@ -102,16 +122,14 @@ function CreateUserForm() {
               value={role}
               onChange={(e) => setRole(e.target.value)}
               required
-              className="w-full appearance-none rounded-md border border-[#dce2ea] bg-white px-3 py-3 pr-10 text-[13px] text-[#46566b] outline-none transition focus:border-[#9aaac0]"
+              className={selectClass}
             >
               <option value="">Select role</option>
               <option value="employee">Employee</option>
               <option value="manager">Manager</option>
               <option value="admin">Admin</option>
             </select>
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-[#778396]">
-              ▼
-            </span>
+            <DropdownArrow />
           </div>
         </div>
 
@@ -123,7 +141,7 @@ function CreateUserForm() {
             <select
               value={managerId}
               onChange={(e) => setManagerId(e.target.value)}
-              className="w-full appearance-none rounded-md border border-[#dce2ea] bg-white px-3 py-3 pr-10 text-[13px] text-[#46566b] outline-none transition focus:border-[#9aaac0]"
+              className={selectClass}
             >
               <option value="">Select manager</option>
 
@@ -133,16 +151,13 @@ function CreateUserForm() {
                 </option>
               ))}
             </select>
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-[#778396]">
-              ▼
-            </span>
+            <DropdownArrow />
           </div>
 
           {managerError && (
             <p className="mt-2 text-xs text-red-600">{managerError}</p>
           )}
         </div>
-
       </div>
 
       {message && (

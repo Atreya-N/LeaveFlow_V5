@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react"
 import { getAllLeaveRequests } from "../../api/admin"
 
@@ -23,6 +22,12 @@ function LeaveRequestsTable() {
     fetchRequests()
   }, [])
 
+  const formatLeaveType = (leaveType) => {
+    return String(leaveType || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  }
+
   const filteredRequests = requests.filter((request) => {
     const search = searchTerm.toLowerCase().trim()
 
@@ -32,7 +37,7 @@ function LeaveRequestsTable() {
       String(request.employee_id || "").toLowerCase().includes(search) ||
       String(request.manager_employee_id || "").toLowerCase().includes(search) ||
       String(request.manager_id || "").toLowerCase().includes(search) ||
-      String(request.leave_type || "").toLowerCase().includes(search) ||
+      String(request.leave_type || "").replace(/_/g, " ").toLowerCase().includes(search) ||
       String(request.status || "").toLowerCase().includes(search)
     )
   })
@@ -111,8 +116,8 @@ function LeaveRequestsTable() {
                       {request.employee_id}
                     </td>
 
-                    <td className="px-4 py-4 text-[12px] text-[#46566b] capitalize">
-                      {request.leave_type}
+                    <td className="px-4 py-4 text-[12px] text-[#46566b]">
+                      {formatLeaveType(request.leave_type)}
                     </td>
 
                     <td className="px-4 py-4 text-[12px] text-[#46566b]">

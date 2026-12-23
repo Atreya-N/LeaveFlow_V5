@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select, func
@@ -201,15 +200,53 @@ def decide_leave_request(
             detail="This leave request has already been processed"
         )
 
+    employee = db.get(Employee, leave_request.employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    leave_days = (
+        leave_request.end_date - leave_request.start_date
+    ).days + 1
+
+    # Normalize leave type to support both Paid_leave and Paid Leave.
+    normalized_leave_type = (
+        leave_request.leave_type
+        .strip()
+        .lower()
+        .replace("_", " ")
+    )
+
+    is_paid_leave = normalized_leave_type == "paid leave"
+
+    if decision.status == "approved" and is_paid_leave:
+
+        if employee.paid_leave_balance < leave_days:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Insufficient paid leave balance. "
+                    f"Required: {leave_days} days, "
+                    f"Available: {employee.paid_leave_balance} days."
+                )
+            )
+
+        employee.paid_leave_balance -= leave_days
+
     leave_request.status = decision.status
 
     db.commit()
     db.refresh(leave_request)
+    db.refresh(employee)
 
     return {
         "message": f"Leave request {decision.status} successfully",
         "request_id": leave_request.id,
-        "status": leave_request.status
+        "status": leave_request.status,
+        "paid_leave_balance": employee.paid_leave_balance
     }
 
 

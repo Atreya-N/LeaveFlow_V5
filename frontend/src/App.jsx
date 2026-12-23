@@ -1,10 +1,10 @@
-
 import { useState, useEffect } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 
 import Login from "./pages/auth/Login"
 import Dashboard from "./pages/admin/Dashboard"
-import MyLeaveHistory from "./pages/manager/MyLeaveHistory"
+import ManagerOverview from "./pages/manager/ManagerOverview"
+import ManagerApplyLeave from "./pages/manager/ManagerApplyLeave"
 import EmployeeDashboard from "./pages/employee/EmployeeDashboard"
 
 import ManagerSidebar from "./components/manager/ManagerSidebar"
@@ -15,7 +15,6 @@ import ManagerTeamTable from "./components/manager/ManagerTeamTable"
 
 import { getCurrentUser, logoutUser } from "./api/auth"
 import { getManagerStats } from "./api/manager"
-
 
 function ManagerTeamLeavePage({ user, onLogout }) {
   const [stats, setStats] = useState({
@@ -53,7 +52,7 @@ function ManagerTeamLeavePage({ user, onLogout }) {
 
   return (
     <div
-      className="min-h-screen bg-[#f4f6fa]"
+      className="min-h-screen bg-[#f4f6fa] text-[#263445]"
       style={{
         "--theme-primary": theme.primary,
         "--theme-hover": theme.hover,
@@ -67,18 +66,22 @@ function ManagerTeamLeavePage({ user, onLogout }) {
         <TopNavbar user={user} />
 
         <div className="mx-auto w-full max-w-[1550px] flex-1 px-[4%] py-[35px]">
-          <div className="mb-7">
-            <h1 className="mb-2 text-[23px] font-bold text-[#243b64]">
+          <div className="mb-[30px]">
+            <h1
+              className="mb-[9px] text-[27px] font-bold"
+              style={{ color: "var(--theme-primary)" }}
+            >
               Team Leaves
             </h1>
 
-            <p className="text-[13px] text-[#8792a2]">
-              Review and manage leave applications submitted by your direct team members.
+            <p className="text-[14px] text-[#778396]">
+              Review and manage leave applications submitted by your direct
+              team members.
             </p>
           </div>
 
           {statsError && (
-            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
               {statsError}
             </div>
           )}
@@ -92,14 +95,17 @@ function ManagerTeamLeavePage({ user, onLogout }) {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-[11px] border border-[#e7ebf1] bg-white p-5 shadow-sm"
+                className="rounded-xl border border-[#e8edf3] bg-white p-5 shadow-sm"
               >
-                <p className="mb-3 text-[12px] text-[#8792a2]">
+                <p className="mb-3 text-[12px] font-medium text-[#778396]">
                   {item.label}
                 </p>
 
-                <p className="text-[25px] font-bold text-[#28764b]">
-                  {statsLoading ? "..." : item.value}
+                <p
+                  className="text-[29px] font-bold"
+                  style={{ color: "var(--theme-primary)" }}
+                >
+                  {statsLoading ? "—" : item.value}
                 </p>
               </div>
             ))}
@@ -117,7 +123,6 @@ function ManagerTeamLeavePage({ user, onLogout }) {
     </div>
   )
 }
-
 
 function App() {
   const [user, setUser] = useState(null)
@@ -154,19 +159,16 @@ function App() {
 
   return (
     <Routes>
-      {/* Root Route - Always Open Login Page */}
       <Route
         path="/"
         element={<Navigate to="/login" replace />}
       />
 
-      {/* Login Route */}
       <Route
         path="/login"
         element={<Login setUser={setUser} />}
       />
 
-      {/* Admin Routes */}
       <Route
         path="/admin/dashboard"
         element={
@@ -176,25 +178,36 @@ function App() {
         }
       />
 
-      {/* Manager Routes */}
+      {/* Manager Overview */}
       <Route
         path="/manager/dashboard"
         element={
           user?.role === "manager"
-            ? <Navigate to="/manager/my-leave" replace />
+            ? <Navigate to="/manager/overview" replace />
             : <Navigate to="/login" replace />
         }
       />
 
       <Route
-        path="/manager/my-leave"
+        path="/manager/overview"
         element={
           user?.role === "manager"
-            ? <MyLeaveHistory user={user} onLogout={handleLogout} />
+            ? <ManagerOverview user={user} onLogout={handleLogout} />
             : <Navigate to="/login" replace />
         }
       />
 
+      {/* Manager Apply Leave */}
+      <Route
+        path="/manager/apply-leave"
+        element={
+          user?.role === "manager"
+            ? <ManagerApplyLeave user={user} onLogout={handleLogout} />
+            : <Navigate to="/login" replace />
+        }
+      />
+
+      {/* Manager Team Leaves - Existing page preserved */}
       <Route
         path="/manager/team-leave"
         element={
@@ -204,7 +217,7 @@ function App() {
         }
       />
 
-      {/* Employee Routes */}
+      {/* Employee routes */}
       <Route
         path="/employee/overview"
         element={
@@ -223,10 +236,18 @@ function App() {
         }
       />
 
-      {/* Unknown Routes */}
       <Route
         path="*"
         element={<Navigate to="/login" replace />}
+      />
+
+      <Route
+        path="/manager/my-leave"
+        element={
+          user?.role === "manager"
+            ? <Navigate to="/manager/overview" replace />
+            : <Navigate to="/login" replace />
+        }
       />
     </Routes>
   )

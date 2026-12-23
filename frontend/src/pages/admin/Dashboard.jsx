@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 
 import Sidebar from "../../components/admin/Sidebar"
@@ -67,11 +68,10 @@ function Dashboard({ user, onLogout }) {
         onPaneChange={setActivePane}
       />
 
-      <main className="ml-[255px] min-h-screen">
+      <main className="ml-[255px] flex min-h-screen flex-col">
         <TopNavbar user={user} />
 
-        <div className="mx-auto max-w-[1550px] px-[4%] py-[35px]">
-
+        <div className="mx-auto w-full max-w-[1550px] flex-1 px-[4%] py-[35px]">
           {activePane === "overview" && (
             <>
               <WelcomeSection user={user} />
@@ -87,7 +87,6 @@ function Dashboard({ user, onLogout }) {
           {activePane === "leave-activity" && (
             <LeaveActivity />
           )}
-
         </div>
 
         <DashboardFooter />

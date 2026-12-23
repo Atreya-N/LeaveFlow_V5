@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react"
 import {
   getTeamLeaveRequests,
@@ -10,6 +9,12 @@ function ManagerLeaveRequests() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [processingId, setProcessingId] = useState(null)
+
+  const formatLeaveType = (leaveType) => {
+    return String(leaveType || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  }
 
   const fetchRequests = async () => {
     try {
@@ -111,8 +116,8 @@ function ManagerLeaveRequests() {
                       {request.employee_id}
                     </td>
 
-                    <td className="px-4 py-4 text-center text-[12px] capitalize text-[#46566b]">
-                      {request.leave_type}
+                    <td className="px-4 py-4 text-center text-[12px] text-[#46566b]">
+                      {formatLeaveType(request.leave_type)}
                     </td>
 
                     <td className="px-4 py-4 text-center text-[12px] text-[#46566b]">
@@ -149,7 +154,7 @@ function ManagerLeaveRequests() {
                             disabled={processingId === request.id}
                             className="rounded-md bg-[#28764b] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-[#205e3c] disabled:opacity-50"
                           >
-                            Approve
+                            {processingId === request.id ? "Processing..." : "Approve"}
                           </button>
 
                           <button

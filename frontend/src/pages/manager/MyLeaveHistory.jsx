@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 
 import ManagerSidebar from "../../components/manager/ManagerSidebar"
@@ -14,7 +15,7 @@ function MyLeaveHistory({ user, onLogout }) {
   const [error, setError] = useState("")
 
   const [formData, setFormData] = useState({
-    leave_type: "annual",
+    leave_type: "paid_leave",
     start_date: "",
     end_date: "",
     reason: "",
@@ -82,7 +83,7 @@ function MyLeaveHistory({ user, onLogout }) {
       setMessage("Leave application submitted successfully.")
 
       setFormData({
-        leave_type: "annual",
+        leave_type: "paid_leave",
         start_date: "",
         end_date: "",
         reason: "",
@@ -101,6 +102,12 @@ function MyLeaveHistory({ user, onLogout }) {
     return new Date(`${dateValue}T00:00:00`).toLocaleDateString()
   }
 
+  const formatLeaveType = (leaveType) => {
+    return String(leaveType || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  }
+
   const getStatusStyle = (status) => {
     switch (status?.toLowerCase()) {
       case "approved":
@@ -116,7 +123,7 @@ function MyLeaveHistory({ user, onLogout }) {
 
   return (
     <div
-      className="min-h-screen bg-[#f4f6fa]"
+      className="min-h-screen bg-[#f4f6fa] text-[#263445]"
       style={{
         "--theme-primary": theme.primary,
         "--theme-hover": theme.hover,
@@ -130,30 +137,35 @@ function MyLeaveHistory({ user, onLogout }) {
         <TopNavbar user={user} />
 
         <div className="mx-auto w-full max-w-[1550px] flex-1 px-[4%] py-[35px]">
-          <div className="mb-7">
-            <h1 className="mb-2 text-[23px] font-bold text-[#243b64]">
+          <div className="mb-[30px]">
+            <h1
+              className="mb-[9px] text-[27px] font-bold"
+              style={{ color: "var(--theme-primary)" }}
+            >
               My Leaves
             </h1>
 
-            <p className="text-[13px] text-[#8792a2]">
+            <p className="text-[14px] text-[#778396]">
               Apply for leave and track the status of your applications.
             </p>
           </div>
 
-          {/* Apply for Leave */}
-          <div className="mb-[30px] rounded-[11px] border border-[#e7ebf1] bg-white p-[25px] shadow-sm">
-            <h2 className="mb-5 text-[15px] font-bold text-[#28764b]">
+          <div className="mb-[30px] rounded-xl border border-[#e8edf3] bg-white p-[25px] shadow-sm">
+            <h2
+              className="mb-5 text-[17px] font-bold"
+              style={{ color: "var(--theme-primary)" }}
+            >
               Apply for Leave
             </h2>
 
             {message && (
-              <p className="mb-4 text-[13px] text-green-700">
+              <p className="mb-4 text-[13px] font-medium text-green-700">
                 {message}
               </p>
             )}
 
             {formError && (
-              <p className="mb-4 text-[13px] text-red-600">
+              <p className="mb-4 text-[13px] font-medium text-red-700">
                 {formError}
               </p>
             )}
@@ -163,7 +175,7 @@ function MyLeaveHistory({ user, onLogout }) {
               className="grid grid-cols-1 gap-5 md:grid-cols-2"
             >
               <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#52647a]">
+                <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                   Leave Type
                 </label>
 
@@ -172,7 +184,7 @@ function MyLeaveHistory({ user, onLogout }) {
                   value={formData.leave_type}
                   onChange={handleChange}
                   required
-                  className="w-full rounded-md border border-[#dce2ea] px-3 py-3 text-[13px] outline-none"
+                  className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                 >
                   <option value="paid_leave">Paid Leave</option>
                   <option value="unpaid_leave">Unpaid Leave</option>
@@ -181,7 +193,7 @@ function MyLeaveHistory({ user, onLogout }) {
               </div>
 
               <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#52647a]">
+                <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                   Start Date
                 </label>
 
@@ -192,12 +204,12 @@ function MyLeaveHistory({ user, onLogout }) {
                   onChange={handleChange}
                   min={new Date().toISOString().split("T")[0]}
                   required
-                  className="w-full rounded-md border border-[#dce2ea] px-3 py-3 text-[13px] outline-none"
+                  className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#52647a]">
+                <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                   End Date
                 </label>
 
@@ -206,14 +218,17 @@ function MyLeaveHistory({ user, onLogout }) {
                   name="end_date"
                   value={formData.end_date}
                   onChange={handleChange}
-                  min={formData.start_date || new Date().toISOString().split("T")[0]}
+                  min={
+                    formData.start_date ||
+                    new Date().toISOString().split("T")[0]
+                  }
                   required
-                  className="w-full rounded-md border border-[#dce2ea] px-3 py-3 text-[13px] outline-none"
+                  className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-[12px] font-semibold text-[#52647a]">
+                <label className="mb-2 block text-[13px] font-semibold text-[#536174]">
                   Reason
                 </label>
 
@@ -224,7 +239,7 @@ function MyLeaveHistory({ user, onLogout }) {
                   required
                   rows="4"
                   placeholder="Enter the reason for your leave..."
-                  className="w-full rounded-md border border-[#dce2ea] px-3 py-3 text-[13px] outline-none"
+                  className="w-full rounded-lg border border-[#dce3eb] bg-white px-4 py-3 text-[13px] text-[#354357] outline-none transition placeholder:text-[#8792a2] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)]/20"
                 />
               </div>
 
@@ -232,7 +247,8 @@ function MyLeaveHistory({ user, onLogout }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-md bg-[#28764b] px-6 py-3 text-[12px] font-semibold text-white transition hover:bg-[#205e3c] disabled:opacity-50"
+                  className="rounded-lg px-6 py-3 text-[13px] font-semibold text-white transition hover:bg-[var(--theme-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                  style={{ backgroundColor: "var(--theme-primary)" }}
                 >
                   {submitting ? "Submitting..." : "Submit Leave Application"}
                 </button>
@@ -240,31 +256,33 @@ function MyLeaveHistory({ user, onLogout }) {
             </form>
           </div>
 
-          {/* Personal Leave History */}
-          <div className="overflow-hidden rounded-xl border border-[#e7ebf1] bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-[#e8edf3] bg-white shadow-sm">
             <div className="border-b border-[#edf0f4] px-6 py-5">
-              <h2 className="text-[16px] font-semibold text-[#243b64]">
+              <h2
+                className="text-[17px] font-bold"
+                style={{ color: "var(--theme-primary)" }}
+              >
                 My Leave History
               </h2>
             </div>
 
             {loading ? (
-              <div className="px-6 py-10 text-center text-sm text-gray-500">
+              <div className="px-6 py-10 text-center text-[13px] text-[#778396]">
                 Loading leave history...
               </div>
             ) : error ? (
-              <div className="px-6 py-10 text-center text-sm text-red-600">
+              <div className="px-6 py-10 text-center text-[13px] text-red-700">
                 {error}
               </div>
             ) : leaveRequests.length === 0 ? (
-              <div className="px-6 py-10 text-center text-sm text-gray-500">
+              <div className="px-6 py-10 text-center text-[13px] text-[#778396]">
                 You have not submitted any leave applications yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[850px] text-center">
-                  <thead className="bg-[#f8f9fb]">
-                    <tr className="text-[11px] font-semibold uppercase tracking-wide text-[#7d8999]">
+                  <thead className="bg-[#f8fafc]">
+                    <tr className="text-[11px] font-bold uppercase tracking-wide text-[#778396]">
                       <th className="px-4 py-4">Request ID</th>
                       <th className="px-4 py-4">Leave Type</th>
                       <th className="px-4 py-4">Start Date</th>
@@ -278,14 +296,14 @@ function MyLeaveHistory({ user, onLogout }) {
                     {leaveRequests.map((request) => (
                       <tr
                         key={request.id}
-                        className="border-t border-[#edf0f4] text-[12px] text-[#536174]"
+                        className="border-t border-[#edf0f4] text-[13px] text-[#536174]"
                       >
-                        <td className="px-4 py-4 font-medium text-[#243b64]">
+                        <td className="px-4 py-4 font-semibold text-[#263445]">
                           #{request.id}
                         </td>
 
                         <td className="px-4 py-4">
-                          {request.leave_type}
+                          {formatLeaveType(request.leave_type)}
                         </td>
 
                         <td className="px-4 py-4">
@@ -302,7 +320,7 @@ function MyLeaveHistory({ user, onLogout }) {
 
                         <td className="px-4 py-4">
                           <span
-                            className={`rounded-full px-3 py-1 text-[11px] font-semibold capitalize ${getStatusStyle(request.status)}`}
+                            className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize ${getStatusStyle(request.status)}`}
                           >
                             {request.status}
                           </span>

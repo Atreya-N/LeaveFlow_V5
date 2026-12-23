@@ -93,3 +93,47 @@ export const getAllLeaveRequests = async () => {
 
     return data
 }
+
+export const allocatePaidLeave = async (userId, days) => {
+    const response = await fetch(
+        `${API_BASE_URL}/users/${userId}/paid-leave/`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({ days: Number(days) }),
+        }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to allocate paid leave")
+    }
+
+    return data
+}
+
+export const updateManagerAssignment = async (userId, managerId) => {
+    const response = await fetch(
+        `${API_BASE_URL}/users/${userId}/manager/`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({ manager_id: managerId }),
+        }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Unable to update manager assignment")
+    }
+
+    return data
+}

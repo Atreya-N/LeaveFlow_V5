@@ -1,4 +1,6 @@
+
 import {
+  LayoutDashboard,
   ClipboardList,
   CalendarDays,
   LogOut,
@@ -8,6 +10,24 @@ import { Link, useLocation } from "react-router-dom"
 
 function ManagerSidebar({ user, onLogout }) {
   const location = useLocation()
+
+  const menuItems = [
+    {
+      path: "/manager/overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+    },
+    {
+      path: "/manager/apply-leave",
+      label: "Apply Leave",
+      icon: ClipboardList,
+    },
+    {
+      path: "/manager/team-leave",
+      label: "Team Leaves",
+      icon: CalendarDays,
+    },
+  ]
 
   const navLinkClass = (path) =>
     `flex items-center gap-[13px] rounded-[7px] px-[14px] py-[13px] text-[13px] transition ${
@@ -49,23 +69,21 @@ function ManagerSidebar({ user, onLogout }) {
       </div>
 
       <nav className="flex flex-col gap-[7px]">
-        <Link
-          to="/manager/my-leave"
-          className={navLinkClass("/manager/my-leave")}
-          style={activeStyle("/manager/my-leave")}
-        >
-          <ClipboardList size={17} />
-          My Leaves
-        </Link>
+        {menuItems.map((item) => {
+          const Icon = item.icon
 
-        <Link
-          to="/manager/team-leave"
-          className={navLinkClass("/manager/team-leave")}
-          style={activeStyle("/manager/team-leave")}
-        >
-          <CalendarDays size={17} />
-          Team Leaves
-        </Link>
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={navLinkClass(item.path)}
+              style={activeStyle(item.path)}
+            >
+              <Icon size={17} />
+              {item.label}
+            </Link>
+          )
+        })}
       </nav>
 
       <div className="mt-auto border-t border-white/20 pt-[18px]">

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 
 import ManagerSidebar from "../../components/manager/ManagerSidebar"
@@ -6,7 +7,6 @@ import DashboardFooter from "../../components/admin/DashboardFooter"
 import ManagerTeamTable from "../../components/manager/ManagerTeamTable"
 
 import { getManagerStats } from "../../api/manager"
-
 
 function ManagerDashboard({ user, onLogout }) {
   const theme = {
@@ -44,7 +44,7 @@ function ManagerDashboard({ user, onLogout }) {
 
   return (
     <div
-      className="min-h-screen bg-[#f4f6fa]"
+      className="min-h-screen bg-[#f4f6fa] text-[#263445]"
       style={{
         "--theme-primary": theme.primary,
         "--theme-hover": theme.hover,
@@ -59,17 +59,21 @@ function ManagerDashboard({ user, onLogout }) {
 
         <div className="mx-auto max-w-[1550px] px-[4%] py-[35px]">
           <div className="mb-[30px]">
-            <h1 className="mb-2 text-[23px] font-bold text-[#243b64]">
+            <h1
+              className="mb-[9px] text-[27px] font-bold"
+              style={{ color: "var(--theme-primary)" }}
+            >
               Manager Dashboard
             </h1>
 
-            <p className="text-[13px] text-[#8792a2]">
-              Welcome back, {user?.employee_id || "Manager"}. Manage your team and monitor leave activity here.
+            <p className="text-[14px] text-[#778396]">
+              Welcome back, {user?.employee_id || "Manager"}. Manage your team
+              and monitor leave activity here.
             </p>
           </div>
 
           {statsError && (
-            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
               {statsError}
             </div>
           )}
@@ -83,14 +87,17 @@ function ManagerDashboard({ user, onLogout }) {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-[11px] border border-[#e7ebf1] bg-white p-5 shadow-sm"
+                className="rounded-xl border border-[#e8edf3] bg-white p-5 shadow-sm"
               >
-                <p className="mb-3 text-[12px] text-[#8792a2]">
+                <p className="mb-3 text-[12px] font-medium text-[#778396]">
                   {item.label}
                 </p>
 
-                <p className="text-[25px] font-bold text-[#28764b]">
-                  {statsLoading ? "..." : item.value}
+                <p
+                  className="text-[29px] font-bold"
+                  style={{ color: "var(--theme-primary)" }}
+                >
+                  {statsLoading ? "—" : item.value}
                 </p>
               </div>
             ))}

@@ -1,4 +1,6 @@
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import select
 
@@ -13,6 +15,14 @@ router = APIRouter(
     prefix="/users",
     tags=["User Management"]
 )
+
+
+class PaidLeaveAllocationRequest(BaseModel):
+    days: int = Field(gt=0)
+
+
+class ManagerAssignmentRequest(BaseModel):
+    manager_id: int | None = None
 
 
 @router.post("/")
@@ -88,7 +98,8 @@ def get_users(
             "id": user.id,
             "employee_id": user.employee_id,
             "role": user.role,
-            "manager_id": user.manager_id
+            "manager_id": user.manager_id,
+            "paid_leave_balance": user.paid_leave_balance
         }
         for user in users
     ]
@@ -165,3 +176,94 @@ def get_manager_team(
         }
         for employee in team_members
     ]
+
+
+@router.patch("/{user_id}/manager/")
+def update_manager_assignment(
+    user_id: int,
+    assignment: ManagerAssignmentRequest,
+    current_admin: Employee = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    employee = db.scalar(
+        select(Employee).where(
+            Employee.id == user_id,
+            Employee.role.in_(["employee", "manager"])
+        )
+    )
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee or manager not found"
+        )
+
+    if assignment.manager_id is None:
+        employee.manager_id = None
+
+    else:
+        if assignment.manager_id == employee.id:
+            raise HTTPException(
+                status_code=400,
+                detail="A user cannot be their own manager"
+            )
+
+        manager = db.scalar(
+            select(Employee).where(
+                Employee.id == assignment.manager_id,
+                Employee.role == "manager"
+            )
+        )
+
+        if manager is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Selected manager does not exist"
+            )
+
+        employee.manager_id = manager.id
+
+    db.commit()
+    db.refresh(employee)
+
+    return {
+        "message": "Manager assignment updated successfully",
+        "employee_id": employee.employee_id,
+        "manager_id": employee.manager_id
+    }
+
+
+
+@router.patch("/{user_id}/paid-leave/")
+def allocate_paid_leave(
+    user_id: int,
+    allocation: PaidLeaveAllocationRequest,
+    current_admin: Employee = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    employee = db.scalar(
+        select(Employee).where(
+            Employee.id == user_id,
+            Employee.role.in_(["employee", "manager"])
+        )
+    )
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee or manager not found"
+        )
+
+    employee.paid_leave_balance += allocation.days
+
+    db.commit()
+    db.refresh(employee)
+
+    return {
+        "message": "Paid leave allocated successfully",
+        "employee_id": employee.employee_id,
+        "role": employee.role,
+        "allocated_days": allocation.days,
+        "paid_leave_balance": employee.paid_leave_balance
+    }
+
