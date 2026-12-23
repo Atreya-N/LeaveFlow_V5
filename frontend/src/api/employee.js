@@ -1,6 +1,4 @@
-
-const API_URL = "http://localhost:8000"
-
+import API_BASE_URL from "./config"
 export const applyForLeave = async (leaveData) => {
   const response = await fetch(`${API_URL}/leave/apply/`, {
     method: "POST",

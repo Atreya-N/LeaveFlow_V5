@@ -1,5 +1,4 @@
-const API_BASE_URL = "http://localhost:8000"
-
+import API_BASE_URL from "./config"
 
 export const getManagerTeam = async () => {
   const response = await fetch(`${API_BASE_URL}/users/team/`, {
