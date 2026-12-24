@@ -1,4 +1,4 @@
-import API_BASE_URL from "./config" 
+const API_BASE_URL = "http://localhost:8000"
 export const getAdminDashboard = async() => {
     const response = await fetch(`${API_BASE_URL}/admin/dashboard`, {
         method: "GET",
